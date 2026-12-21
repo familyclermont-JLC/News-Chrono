@@ -49,7 +49,7 @@ const LS = 'core';
 const DEFAULTS = {
     appearance: 'dark', settle: 2500, minLen: 7, skipCommon: true, mergeTwo: false,
     startDelay: 2500, yesDir: 'up', wordCase: 'upper', undo: true, showCount: true,
-    region: 'fr', sources: {}, keys: {}, chrono: true, force: 73,
+    region: 'fr', sources: {}, keys: {}, chrono: true, force: 73, randN: true,
     prefetch: true, chipWords: true, welcomed: false, lastCapture: null,
     live: false, code: '', psToken: '', prefsV: 2, phone: '',
 };
@@ -866,7 +866,17 @@ $('key-reset').addEventListener('click', () => { P.keys = {}; Remote.learning = 
      minutes + secondes + centièmes = le nombre forcé. L'icône et le libellé redeviennent normaux.
    - Appui long (hors boutons) : retour à l'actualité, prêt pour un nouveau tour.
    ============================================================ */
-const forceN = () => Math.min(99, Math.max(65, parseInt(P.force, 10) || 73));
+const fixedN = () => Math.min(99, Math.max(65, parseInt(P.force, 10) || 73));
+// Un nombre différent à chaque tour (entre 65 et 99), jamais l'un des derniers utilisés. Désactivable : nombre fixe.
+const Round = {
+    n: 0, hist: [],
+    pick() {
+        const pool = []; for (let i = 65; i <= 99; i++) if (!this.hist.includes(i)) pool.push(i);
+        this.n = pool[Math.floor(Math.random() * pool.length)];
+        this.hist.push(this.n); if (this.hist.length > 8) this.hist.shift();
+    },
+};
+const forceN = () => { if (!P.randN) return fixedN(); if (!Round.n) Round.pick(); return Round.n; };
 // Le nombre forcé s'affiche dans la loupe de la barre du bas ; il disparaît dès qu'on fait défiler.
 const NumTag = {
     shown: false,
@@ -975,7 +985,7 @@ const Chrono = {
     },
     exit() {   // retour à l'actualité, prêt pour un nouveau tour (même nombre, nouveau mot)
         if (!this.on) return;
-        this.hide(); Reveal.clear(); NumTag.show();
+        this.hide(); Reveal.clear(); Round.pick(); NumTag.show();
     },
 };
 window.chronoPaint = (text, count) => Chrono.paint(text, count);

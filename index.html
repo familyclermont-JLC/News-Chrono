@@ -770,13 +770,17 @@ body.light #chrono { --c-bg: #fff; --c-text: #000; --c-border: #d1d1d6; --c-lap-
                         <div class="t-text"><div class="t-title">Mode chronomètre</div><div class="t-sub">Appui long d’une seconde pendant l’anagramme : un écran de chronomètre iOS s’ouvre. Les lettres s’affichent dans l’icône Minuteurs, le mot à la place du libellé.</div></div>
                         <label class="switch"><input type="checkbox" data-set="chrono"><span class="slider"></span></label>
                     </div>
+                    <div class="toggle-item">
+                        <div class="t-text"><div class="t-title">Nombre différent à chaque tour</div><div class="t-sub">Un nouveau nombre entre 65 et 99 est tiré à chaque nouveau tour, différent des derniers utilisés. Il s’affiche dans la loupe. Désactivé : le nombre fixe ci-dessous est utilisé.</div></div>
+                        <label class="switch"><input type="checkbox" data-set="randN"><span class="slider"></span></label>
+                    </div>
                     <div class="block">
-                        <div class="block-title">Nombre forcé <span>de 65 à 99</span></div>
+                        <div class="block-title">Nombre fixe <span>de 65 à 99</span></div>
                         <div class="code-row">
                             <input class="text-input" id="set-force" maxlength="2" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="ex. 73">
                             <label data-hap role="button" class="btn btn-primary btn-small" id="set-saveforce">Enregistrer</label>
                         </div>
-                        <p class="set-hint" style="margin:8px 2px 0">Quand le spectateur arrête le chronomètre, minutes + secondes + centièmes = ce nombre. Les minutes et les secondes restent réelles : seuls les centièmes sont ajustés. Ça fonctionne tant que minutes + secondes ne dépassent pas le nombre (au moins 6 minutes). Ce nombre apparaît dans la loupe de la barre du bas ; il disparaît dès que vous faites défiler.</p>
+                        <p class="set-hint" style="margin:8px 2px 0">Quand le spectateur arrête le chronomètre, minutes + secondes + centièmes = ce nombre. Les minutes et les secondes restent réelles : seuls les centièmes sont ajustés. Ça fonctionne tant que minutes + secondes ne dépassent pas le nombre (au moins 6 minutes). Le nombre du tour apparaît dans la loupe de la barre du bas ; il disparaît dès que vous faites défiler.</p>
                     </div>
                 </div>
             </div></div>
@@ -957,7 +961,7 @@ body.light #chrono { --c-bg: #fff; --c-text: #000; --c-border: #d1d1d6; --c-lap-
         <div class="ch-tab" id="ch-timer-tab"><span class="ch-ic" id="ch-timer-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.55 2.1h4.9a.8.8 0 0 1 .8.8v.65a.8.8 0 0 1-.8.8h-4.9a.8.8 0 0 1-.8-.8V2.9a.8.8 0 0 1 .8-.8Z" fill="currentColor"></path><path d="M12 5.05a8.45 8.45 0 1 0 8.45 8.45" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M18.1 6.35 20.7 8.9l-3.55.35" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12 8.75v4.75l3.05 1.85" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="ch-lb" id="ch-timer-lb">Minuteurs</span></div>
     </div></nav>
 </main></div>
-<script src="logo.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="logo.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

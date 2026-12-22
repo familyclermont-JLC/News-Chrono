@@ -784,7 +784,7 @@ $('getplus').addEventListener('click', () => { if (Reveal.active && Reveal.done)
         if (Math.abs(dy) > 35 && Math.abs(dy) > Math.abs(dx) * 1.2) {
             const dir = dy < 0 ? 'up' : 'down';
             Reveal.answer(dir === P.yesDir);
-        } else if (P.undo && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) Reveal.undo();
+        } else if (P.undo && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (!(dx > 0 && Chrono.canEnter())) Reveal.undo(); }
     }, { passive: true });
 
     // Swipe in from the left edge of a story to go back, like the real app.
@@ -860,11 +860,11 @@ $('key-reset').addEventListener('click', () => { P.keys = {}; Remote.learning = 
 
 /* ============================================================
    Mode chronomètre : l'anagramme se déroule dans un écran façon Horloge iOS.
-   - Appui long d'1 s pendant l'anagramme (une lettre affichée) : ouvre le chronomètre.
+   - Balayage de gauche à droite pendant l'anagramme (une lettre affichée) : ouvre le chronomètre.
    - Les lettres s'affichent dans l'icône « Minuteurs », le mot à la place du libellé.
    - À l'arrêt par le spectateur : minutes et secondes réelles, centièmes ajustés pour que
      minutes + secondes + centièmes = le nombre forcé. L'icône et le libellé redeviennent normaux.
-   - Appui long (hors boutons) : retour à l'actualité, prêt pour un nouveau tour.
+   - Balayage (dans un sens ou l'autre) depuis le chronomètre : retour à l'actualité, prêt pour un nouveau tour.
    ============================================================ */
 const fixedN = () => Math.min(99, Math.max(65, parseInt(P.force, 10) || 73));
 // Un nombre différent à chaque tour (entre 65 et 99), jamais l'un des derniers utilisés. Désactivable : nombre fixe.
@@ -972,6 +972,7 @@ const Chrono = {
             let fs = 10; while (lb.scrollWidth > lb.clientWidth && fs > 6) { fs -= 0.5; lb.style.fontSize = fs + 'px'; }
         }
     },
+    canEnter() { return !!(P.chrono && current === 'feed' && Reveal.active && Reveal.cur && !Reveal.done && !this.on); },
     enter() {
         if (this.on) return;
         this.reset(); this.on = true; this.mute = Date.now() + 1300;
@@ -991,22 +992,33 @@ const Chrono = {
 window.chronoPaint = (text, count) => Chrono.paint(text, count);
 $('ch-start').addEventListener('click', () => Chrono.startStop());
 $('ch-lap').addEventListener('click', () => Chrono.lapOrClear());
-// Après un appui long, le « clic » qui suit le relâchement ne doit rien déclencher (ni article, ni bouton).
+// Juste après une bascule, aucun clic parasite ne doit déclencher un article ou un bouton.
 document.addEventListener('click', e => { if (Date.now() < Chrono.mute) { e.stopPropagation(); e.preventDefault(); } }, true);
-(function chronoLongPress() {
-    let t = 0, p0 = null;
-    const cancel = () => { clearTimeout(t); p0 = null; };
-    const canEnter = () => P.chrono && current === 'feed' && Reveal.active && Reveal.cur && !Reveal.done && !Chrono.on;
+(function chronoSwipe() {
+    // Balayage de gauche à droite (comme le geste iOS « retour ») : bascule entre l'actualité et le chronomètre.
+    let p = null;
     document.addEventListener('touchstart', e => {
-        cancel();
+        p = null;
         if (e.touches.length !== 1) return;
-        if (Chrono.on) { if (e.target.closest && e.target.closest('.ch-btn')) return; }
-        else if (!canEnter()) return;
-        const tt = e.touches[0]; p0 = { x: tt.clientX, y: tt.clientY };
-        t = setTimeout(() => { p0 = null; if (Chrono.on) Chrono.exit(); else if (canEnter()) Chrono.enter(); }, 1000);
+        if (Chrono.on && e.target.closest && e.target.closest('.ch-btn')) return;
+        const t = e.touches[0]; p = { x: t.clientX, y: t.clientY, t: Date.now() };
     }, { passive: true });
-    document.addEventListener('touchmove', e => { if (!p0) return; const tt = e.touches[0]; if (Math.hypot(tt.clientX - p0.x, tt.clientY - p0.y) > 18) cancel(); }, { passive: true });
-    ['touchend', 'touchcancel'].forEach(ev => document.addEventListener(ev, cancel, { passive: true }));
+    document.addEventListener('touchmove', e => { if (e.touches.length !== 1) p = null; }, { passive: true });
+    document.addEventListener('touchend', e => {
+        if (!p) return;
+        const t = e.changedTouches[0], dx = t.clientX - p.x, dy = t.clientY - p.y, dt = Date.now() - p.t; p = null;
+        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || dt > 1200) return;
+        if (Chrono.on) Chrono.exit();                          // depuis le chronomètre : dans un sens ou dans l'autre
+        else if (dx > 0 && Chrono.canEnter()) Chrono.enter();  // depuis l'actualité : de gauche à droite
+    }, { passive: true });
+    // Le geste « retour » natif depuis le bord gauche déclenche aussi la bascule (sans quitter la page).
+    try {
+        history.pushState({ core: 1 }, '');
+        window.addEventListener('popstate', () => {
+            history.pushState({ core: 1 }, '');
+            if (Chrono.on) Chrono.exit(); else if (Chrono.canEnter()) Chrono.enter();
+        });
+    } catch (_) {}
 })();
 $('set-saveforce').addEventListener('click', () => {
     const v = parseInt($('set-force').value, 10);
